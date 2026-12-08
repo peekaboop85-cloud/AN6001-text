@@ -1,8 +1,17 @@
+import os
+from pathlib import Path
+
 import joblib
 import gradio as gr
-cv = joblib.load('/content/cv.pkl')
-model = joblib.load('/content/model.pkl')
+
+BASE_DIR = Path(__file__).resolve().parent
+cv = joblib.load(BASE_DIR / 'cv.pkl')
+model = joblib.load(BASE_DIR / 'model.pkl')
+
 def Predict(headline):
-  return(model.predict(cv.transform([headline]))[0])
+  return model.predict(cv.transform([headline]))[0]
+
 demo = gr.Interface(fn=Predict, inputs="text", outputs="text")
-demo.launch(server_name = '0.0.0.0')
+
+if __name__ == '__main__':
+  demo.launch(server_name='0.0.0.0', server_port=int(os.environ.get('PORT', 7860)))
